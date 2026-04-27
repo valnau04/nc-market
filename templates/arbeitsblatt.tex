@@ -1,0 +1,258 @@
+\documentclass[a4paper, 12pt]{scrartcl}
+
+% ==========================================
+% PAKETE – Sprache, Schrift, Layout
+% aus fomatinspiration.sty übernommen
+% ==========================================
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage[sfdefault]{FiraSans}
+\usepackage[left=2cm, right=2cm, top=2.5cm, bottom=2cm]{geometry}
+
+% ==========================================
+% HILFSMITTEL
+% ==========================================
+\usepackage[autostyle]{csquotes}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage{pgffor}
+\usepackage[most]{tcolorbox}
+
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+
+% ==========================================
+% FARBEN – mediterranes Farbschema
+% ==========================================
+\definecolor{latinrot}{RGB}{180, 60, 40}       % Terrakotta: Aufgaben, Lesetext-Rahmen
+\definecolor{latinocker}{RGB}{200, 155, 65}    % Ocker: Vokabeln, Merke
+\definecolor{latinblau}{RGB}{50, 90, 140}      % Mediterran-Blau: Grammatik
+\definecolor{latinhell}{RGB}{252, 247, 238}    % Creme-Weiß: Box-Hintergrund
+\definecolor{grammatikfarbe}{RGB}{232, 242, 255} % Helles Blau: Grammatikbox-BG
+\definecolor{merkefarbe}{RGB}{255, 252, 220}   % Helles Gelb: Merke-BG
+
+% ==========================================
+% VARIABLEN – im eigenen Dokument anpassen
+% ==========================================
+\newcommand{\Thema}{Thema}
+\newcommand{\Lehrjahr}{Lehrjahr}
+\newcommand{\Lektion}{Lektion}
+\newcommand{\Datum}{\today}
+
+% ==========================================
+% KOPF- UND FUSSZEILE
+% ==========================================
+\usepackage[headsepline]{scrlayer-scrpage}
+\clearpairofpagestyles
+\ihead{\textcolor{latinrot}{\textbf{\Thema}}}
+\chead{\textbf{Latein – \Lektion}}
+\ohead{\Lehrjahr \quad \Datum}
+\cfoot{\pagemark}
+
+% ==========================================
+% ENVIRONMENTS
+% ==========================================
+
+% lattext: Lateinischer Lesetext in Terrakotta-Rahmen
+\newtcolorbox{lattext}[1][Lesetext]{
+  colback=latinhell,
+  colframe=latinrot,
+  fonttitle=\bfseries\color{white},
+  coltitle=white,
+  title=#1,
+  arc=2mm,
+  boxrule=1.2pt,
+  left=8pt, right=8pt, top=4pt, bottom=6pt
+}
+
+% vokabeln: Zweispaltige Vokabelliste
+\newenvironment{vokabeln}{%
+  \begin{tcolorbox}[
+    colback=latinhell,
+    colframe=latinocker,
+    fonttitle=\bfseries\color{white},
+    coltitle=white,
+    title={Vokabeln},
+    arc=2mm,
+    boxrule=1.2pt,
+    left=8pt, right=8pt, top=4pt, bottom=6pt
+  ]%
+  \begin{tabular}{@{}p{0.46\linewidth}@{\hspace{0.04\linewidth}}p{0.46\linewidth}@{}}
+  \toprule
+  \textbf{Latein} & \textbf{Deutsch} \\
+  \midrule
+}{%
+  \bottomrule
+  \end{tabular}
+  \end{tcolorbox}
+}
+
+% grammatikbox: Regelkasten in Mediterran-Blau
+\newtcolorbox{grammatikbox}[1][Grammatik]{
+  colback=grammatikfarbe,
+  colframe=latinblau,
+  fonttitle=\bfseries\color{white},
+  coltitle=white,
+  title=#1,
+  arc=2mm,
+  boxrule=1.5pt,
+  left=8pt, right=8pt, top=4pt, bottom=6pt
+}
+
+% ==========================================
+% BEFEHLE
+% ==========================================
+
+\newcounter{aufgabenzaehler}
+
+% \aufgabe{Text} – nummerierte Aufgabe
+\newcommand{\aufgabe}[1]{%
+  \stepcounter{aufgabenzaehler}%
+  \par\vspace{0.6em}%
+  \noindent\textcolor{latinrot}{\textbf{Aufgabe~\theaufgabenzaehler:}}\enspace #1%
+  \par\vspace{0.2em}%
+}
+
+% \aufgabeStern{Text} – Aufgabe mit Stern (anspruchsvoller)
+\newcommand{\aufgabeStern}[1]{%
+  \stepcounter{aufgabenzaehler}%
+  \par\vspace{0.6em}%
+  \noindent\textcolor{latinrot}{\textbf{Aufgabe~\theaufgabenzaehler\,$\star$:}}\enspace #1%
+  \par\vspace{0.2em}%
+}
+
+% \linie – einzelne horizontale Linie
+\newcommand{\linie}{%
+  \par\noindent\rule{\linewidth}{0.4pt}\par%
+}
+
+% \linien{n} – n Antwortlinien
+\newcommand{\linien}[1]{%
+  \vspace{0.3em}%
+  \foreach \i in {1,...,#1}{%
+    \par\noindent\rule{\linewidth}{0.4pt}\par\vspace{0.45em}%
+  }%
+}
+
+% \konjugationstabelle – leere 3x2-Tabelle zum Ausfüllen
+\newcommand{\konjugationstabelle}{%
+  \begin{center}
+  \begin{tabular}{l|p{4.2cm}|p{4.2cm}}
+    \toprule
+    \textbf{Person} & \textbf{Singular} & \textbf{Plural} \\
+    \midrule
+    1. Person & & \\[1.4em]
+    2. Person & & \\[1.4em]
+    3. Person & & \\[1.4em]
+    \bottomrule
+  \end{tabular}
+  \end{center}
+}
+
+% \merke{Text} – gelber Merke!-Kasten
+\newcommand{\merke}[1]{%
+  \begin{tcolorbox}[
+    colback=merkefarbe,
+    colframe=latinocker,
+    fonttitle=\bfseries\color{latinrot},
+    coltitle=latinrot,
+    title={$\Rightarrow$ Merke!},
+    arc=2mm,
+    boxrule=1.2pt,
+    left=8pt, right=8pt, top=4pt, bottom=6pt
+  ]
+  #1
+  \end{tcolorbox}%
+}
+
+% \bild{Dateiname}{Bildunterschrift} – Bild aus assets/images/
+\newcommand{\bild}[2]{%
+  \begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.6\linewidth]{#1}
+    \caption{#2}
+  \end{figure}%
+}
+
+% ==========================================
+% BEISPIELARBEITSBLATT
+% Thema: Konjugation & KNG-Kongruenz
+% 1. Lehrjahr, PONTES Lektionen 1–4
+% ==========================================
+\renewcommand{\Thema}{Konjugation \& KNG-Kongruenz}
+\renewcommand{\Lehrjahr}{1.~Lehrjahr}
+\renewcommand{\Lektion}{PONTES Lektionen~1--4}
+
+\begin{document}
+
+\begin{lattext}[Lesetext -- Schulleben in Rom]
+Marcus et Iulia in \textbf{schola} sedent et magistrum \textbf{audiunt}.
+Magister multas fabulas \textbf{narrat}. Discipuli \textbf{scribunt} et \textbf{rident}.
+Iulia magistro \textbf{respondet} et a magistro \textbf{laudatur}.
+\end{lattext}
+
+\begin{vokabeln}
+sed\={e}re (sede\={o}, sed\={e}s) & sitzen \\[2pt]
+aud\={i}re (audi\={o}, aud\={i}s) & h\"oren \\[2pt]
+narr\={a}re (narr\={o}, narr\={a}s) & erz\"ahlen \\[2pt]
+scr\={i}bere (scr\={i}b\={o}, scr\={i}bis) & schreiben \\[2pt]
+legere (leg\={o}, legis) & lesen \\[2pt]
+laud\={a}re (laud\={o}, laud\={a}s) & loben \\[2pt]
+respond\={e}re (respond\={e}\={o}) & antworten \\[2pt]
+\end{vokabeln}
+
+\begin{grammatikbox}[Pr\"asens: a-Konjugation -- \textit{laud\={a}re} (loben)]
+\begin{tabular}{l l@{\hspace{0.8cm}}l}
+\toprule
+\textbf{Person} & \textbf{Singular} & \textbf{Plural} \\
+\midrule
+1. & laud\textbf{\={o}} \emph{(ich lobe)}   & laud\textbf{\={a}mus} \emph{(wir loben)} \\
+2. & laud\textbf{\={a}s} \emph{(du lobst)}  & laud\textbf{\={a}tis} \emph{(ihr lobt)} \\
+3. & laud\textbf{at} \emph{(er/sie lobt)}   & laud\textbf{ant} \emph{(sie loben)} \\
+\bottomrule
+\end{tabular}
+\end{grammatikbox}
+
+\merke{%
+\textbf{KNG-Kongruenz:} Adjektive stimmen mit ihrem Bezugsnomen in
+\textbf{K}asus, \textbf{N}umerus und \textbf{G}enus \"uberein.\\[4pt]
+\begin{tabular}{lll}
+\textit{puella laeta} (f.) & \textit{puer laetus} (m.) & \textit{donum laetum} (n.)\\
+\end{tabular}%
+}
+
+\aufgabe{Konjugiere das Verb \textit{err\={a}re} (umherirren) vollst\"andig im Pr\"asens.}
+
+\konjugationstabelle
+
+\aufgabe{\"Ubersetze die folgenden S\"atze ins Deutsche.}
+
+\begin{enumerate}[label=\arabic*., itemsep=1.2em]
+  \item Marcus puellam laudat.\linien{1}
+  \item Magistra discipulos audit.\linien{1}
+  \item Pueri in via errant.\linien{1}
+  \item Iulia et Marcus in schola sedent.\linien{1}
+\end{enumerate}
+
+\aufgabeStern{Erg\"anze die richtigen Adjektivendungen (KNG-Kongruenz).}
+
+\begin{enumerate}[label=\arabic*., itemsep=0.4em]
+  \item puella laet\underline{\hspace{2cm}} \hfill (Nom.\,Sg.\,f.)
+  \item puer bon\underline{\hspace{2cm}} \hfill (Nom.\,Sg.\,m.)
+  \item donum magn\underline{\hspace{2cm}} \hfill (Nom.\,Sg.\,n.)
+  \item puellae laet\underline{\hspace{2cm}} \hfill (Nom.\,Pl.\,f.)
+  \item pueris bon\underline{\hspace{2cm}} \hfill (Dat.\,Pl.\,m.)
+\end{enumerate}
+
+\aufgabeStern{Schreibe drei eigene lateinische S\"atze mit einem Adjektiv und belege
+die KNG-Kongruenz.}
+
+\linien{5}
+
+\end{document}
